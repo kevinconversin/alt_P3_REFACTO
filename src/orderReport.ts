@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { parseCsv } from './csvParser';
 import { Customer, Order, Product, ShippingZone, Promotion, CustomerTotals } from './models';
+import { parseCustomers, parseProducts, parseShippingZones, parsePromotions, parseOrders } from './entityParsers';
 
 // Constantes globales mal organisées
 const TAX = 0.2;
@@ -21,89 +22,11 @@ function run(): string {
     const shipPath = path.join(base, 'data', 'shipping_zones.csv');
     const promoPath = path.join(base, 'data', 'promotions.csv');
 
-    // Lecture fichier customers 
-    const customers: Record<string, Customer> = {};
-    const { header: custHeader, rows: custRows } = parseCsv(custPath);
-    for (const parts of custRows) {
-        const id = parts[0];
-        customers[id] = {
-            id: parts[0],
-            name: parts[1],
-            level: parts[2] || 'BASIC',
-            shipping_zone: parts[3] || 'ZONE1',
-            currency: parts[4] || 'EUR'
-        };
-    }
-
-    // Lecture fichier products 
-    const products: Record<string, Product> = {};
-    const { rows: prodRows } = parseCsv(prodPath);
-    for (const parts of prodRows) {
-        try {
-            products[parts[0]] = {
-                id: parts[0],
-                name: parts[1],
-                category: parts[2],
-                price: parseFloat(parts[3]),
-                weight: parseFloat(parts[4] || '1.0'),
-                taxable: parts[5] === 'true'
-            };
-        } catch (e) {
-            // Skip silencieux des erreurs
-            continue;
-        }
-    }
-
-    // Lecture shipping zones 
-    const shippingZones: Record<string, ShippingZone> = {};
-    const { rows: shipRows } = parseCsv(shipPath);
-    for (const p of shipRows) {
-        shippingZones[p[0]] = {
-            zone: p[0],
-            base: parseFloat(p[1]),
-            per_kg: parseFloat(p[2] || '0.5')
-        };
-    }
-
-    // Lecture promotions 
-    const promotions: Record<string, Promotion> = {};
-    try {
-        const { rows: promoRows } = parseCsv(promoPath);
-        for (const p of promoRows) {
-            promotions[p[0]] = {
-                code: p[0],
-                type: p[1], // PERCENTAGE ou FIXED
-                value: p[2],
-                active: p[3] !== 'false'
-            };
-        }
-    } catch (err) {
-        // Si pas de fichier promo, on continue
-    }
-
-    // Lecture orders 
-    const orders: Order[] = [];
-    const { rows: ordRows } = parseCsv(ordPath);
-    for (const parts of ordRows) {
-        try {
-            const qty = parseInt(parts[3]);
-            const price = parseFloat(parts[4]);
-
-            orders.push({
-                id: parts[0],
-                customer_id: parts[1],
-                product_id: parts[2],
-                qty: qty,
-                unit_price: price,
-                date: parts[5],
-                promo_code: parts[6] || '',
-                time: parts[7] || '12:00'
-            });
-        } catch (e) {
-            // Skip silencieux
-            continue;
-        }
-    }
+    const customers = parseCustomers(custPath);
+    const products = parseProducts(prodPath);
+    const shippingZones = parseShippingZones(shipPath);
+    const promotions = parsePromotions(promoPath);
+    const orders = Object.values(parseOrders(ordPath));
 
     // Calcul des points de fidélité (première duplication)
     const loyaltyPoints: Record<string, number> = {};

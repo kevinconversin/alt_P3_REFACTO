@@ -1,9 +1,9 @@
 export interface Customer {
   id: string;
   name: string;
-  level?: 'BASIC' | 'PREMIUM' | string;
+  level: 'BASIC' | 'PREMIUM' | string;
   shipping_zone?: string;
-  currency?: string;
+  currency: string;
 }
 
 export interface Order {
@@ -12,18 +12,18 @@ export interface Order {
   product_id: string;
   qty: number;
   unit_price: number;
-  date?: string;
+  date: string;
   promo_code?: string;
   time: string;
 }
 
 export interface Product {
   id: string;
-  name?: string;
-  category?: string;
-  price?: number;
-  weight?: number;
-  taxable?: boolean;
+  name: string;
+  category: string;
+  price: number;
+  weight: number;
+  taxable: boolean;
 }
 
 export interface ShippingZone {
@@ -34,9 +34,9 @@ export interface ShippingZone {
 
 export interface Promotion {
   code: string;
-  type?: 'PERCENTAGE' | 'FIXED' | string;
+  type: 'PERCENTAGE' | 'FIXED' | string;
   value: string;
-  active?: boolean;
+  active: boolean;
 }
 
 export type CustomerTotals = {
