@@ -32,8 +32,9 @@ Expliquez vos **décisions principales** :
 
 ### Problèmes Identifiés dans le Legacy
 
-1. **[Nom du smell]** : [Description concise]
-   - Impact : [pourquoi c'était problématique]
+1. **CRLF non strippé** : Les fichiers CSV Windows terminent chaque ligne par `\r\n`. Le split sur `\n` laisse un `\r` fantôme collé à la dernière colonne de chaque ligne.
+   - Impact : `parts[5] === 'true'` échoue silencieusement (`'true\r' !== 'true'`), rendant tous les produits non taxables (tax = 0). 
+   - Impact : La comparaison `currency === 'USD'` échoue aussi, bloquant toute conversion de devise.
 
 2. **[Autre smell]** : [Description]
    - Impact : [...]

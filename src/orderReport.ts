@@ -1,5 +1,6 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { parseCsv } from './csvParser';
 
 // Constantes globales mal organisées
 const TAX = 0.2;
@@ -26,13 +27,10 @@ function run(): string {
     const shipPath = path.join(base, 'data', 'shipping_zones.csv');
     const promoPath = path.join(base, 'data', 'promotions.csv');
 
-    // Lecture fichier customers (parsing mélangé avec logique)
+    // Lecture fichier customers 
     const customers: Record<string, Customer> = {};
-    const custData = fs.readFileSync(custPath, 'utf-8');
-    const custLines = custData.split('\n').filter(l => l.trim());
-    const custHeader = custLines[0].split(',');
-    for (let i = 1; i < custLines.length; i++) {
-        const parts = custLines[i].split(',');
+    const { header: custHeader, rows: custRows } = parseCsv(custPath);
+    for (const parts of custRows) {
         const id = parts[0];
         customers[id] = {
             id: parts[0],
@@ -43,12 +41,10 @@ function run(): string {
         };
     }
 
-    // Lecture fichier products (duplication du parsing)
+    // Lecture fichier products 
     const products: Record<string, Product> = {};
-    const prodData = fs.readFileSync(prodPath, 'utf-8');
-    const prodLines = prodData.split('\n').filter(l => l.trim());
-    for (let i = 1; i < prodLines.length; i++) {
-        const parts = prodLines[i].split(',');
+    const { rows: prodRows } = parseCsv(prodPath);
+    for (const parts of prodRows) {
         try {
             products[parts[0]] = {
                 id: parts[0],
@@ -64,12 +60,10 @@ function run(): string {
         }
     }
 
-    // Lecture shipping zones (encore une autre variation du parsing)
+    // Lecture shipping zones 
     const shippingZones: Record<string, ShippingZone> = {};
-    const shipData = fs.readFileSync(shipPath, 'utf-8');
-    const shipLines = shipData.split('\n').filter(l => l.trim());
-    for (let i = 1; i < shipLines.length; i++) {
-        const p = shipLines[i].split(',');
+    const { rows: shipRows } = parseCsv(shipPath);
+    for (const p of shipRows) {
         shippingZones[p[0]] = {
             zone: p[0],
             base: parseFloat(p[1]),
@@ -77,13 +71,11 @@ function run(): string {
         };
     }
 
-    // Lecture promotions (parsing légèrement différent encore)
+    // Lecture promotions 
     const promotions: Record<string, Promotion> = {};
     try {
-        const promoData = fs.readFileSync(promoPath, 'utf-8');
-        const promoLines = promoData.split('\n').filter(l => l.trim());
-        for (let i = 1; i < promoLines.length; i++) {
-            const p = promoLines[i].split(',');
+        const { rows: promoRows } = parseCsv(promoPath);
+        for (const p of promoRows) {
             promotions[p[0]] = {
                 code: p[0],
                 type: p[1], // PERCENTAGE ou FIXED
@@ -95,12 +87,10 @@ function run(): string {
         // Si pas de fichier promo, on continue
     }
 
-    // Lecture orders (parsing avec try/catch mais logique mélangée)
+    // Lecture orders 
     const orders: Order[] = [];
-    const ordData = fs.readFileSync(ordPath, 'utf-8');
-    const ordLines = ordData.split('\n').filter(l => l.trim());
-    for (let i = 1; i < ordLines.length; i++) {
-        const parts = ordLines[i].split(',');
+    const { rows: ordRows } = parseCsv(ordPath);
+    for (const parts of ordRows) {
         try {
             const qty = parseInt(parts[3]);
             const price = parseFloat(parts[4]);
