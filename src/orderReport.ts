@@ -1,6 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import { parseCsv } from './csvParser';
+import { Customer, Order, Product, ShippingZone, Promotion, CustomerTotals } from './models';
 
 // Constantes globales mal organisées
 const TAX = 0.2;
@@ -10,13 +11,6 @@ const PREMIUM_THRESHOLD = 1000;
 const LOYALTY_RATIO = 0.01;
 const HANDLING_FEE = 2.5;
 const MAX_DISCOUNT = 200;
-
-// Types minimaux (manque de typage propre)
-type Customer = any;
-type Order = any;
-type Product = any;
-type ShippingZone = any;
-type Promotion = any;
 
 // Fonction principale qui fait TOUT
 function run(): string {
@@ -123,16 +117,16 @@ function run(): string {
     }
 
     // Groupement par client (logique métier mélangée avec aggregation)
-    const totalsByCustomer: Record<string, any> = {};
-    for (const o of orders) {
-        const cid = o.customer_id;
+    const totalsByCustomer: Record<string, CustomerTotals> = {};
+    for (const order of orders) {
+        const cid = order.customer_id;
 
         // Récupération du produit avec fallback
-        const prod = products[o.product_id] || {};
-        let basePrice = prod.price !== undefined ? prod.price : o.unit_price;
+        const prod = products[order.product_id] || {};
+        let basePrice = prod.price !== undefined ? prod.price : order.unit_price;
 
         // Application de la promo (logique complexe et bugguée)
-        const promoCode = o.promo_code;
+        const promoCode = order.promo_code;
         let discountRate = 0;
         let fixedDiscount = 0;
 
@@ -149,10 +143,10 @@ function run(): string {
         }
 
         // Calcul ligne avec réduction promo
-        let lineTotal = o.qty * basePrice * (1 - discountRate) - fixedDiscount * o.qty;
+        let lineTotal = order.qty * basePrice * (1 - discountRate) - fixedDiscount * order.qty;
 
         // Bonus matin (règle cachée basée sur l'heure)
-        const hour = parseInt(o.time.split(':')[0]);
+        const hour = parseInt(order.time.split(':')[0]);
         let morningBonus = 0;
         if (hour < 10) {
             morningBonus = lineTotal * 0.03; // 3% de réduction supplémentaire
@@ -170,8 +164,8 @@ function run(): string {
         }
 
         totalsByCustomer[cid].subtotal += lineTotal;
-        totalsByCustomer[cid].weight += (prod.weight || 1.0) * o.qty;
-        totalsByCustomer[cid].items.push(o);
+        totalsByCustomer[cid].weight += (prod.weight || 1.0) * order.qty;
+        totalsByCustomer[cid].items.push(order);
         totalsByCustomer[cid].morningBonus += morningBonus;
     }
 
@@ -272,7 +266,7 @@ function run(): string {
             const baseShip = shipZone.base;
 
             if (weight > 10) {
-                ship = baseShip + (weight - 10) * shipZone.per_kg;
+                ship = baseShip + (weight - 10) * shipZone.per_kg ;
             } else if (weight > 5) {
                 // Palier intermédiaire (règle cachée)
                 ship = baseShip + (weight - 5) * 0.3;
