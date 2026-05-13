@@ -18,8 +18,10 @@
 ### Exécuter le code refactoré
 ```bash
 # Commande pour lancer votre code
+ - npm run start
 
 # Commande pour lancer tous les tests
+ - npm run test
 
 # Commande pour comparer les sorties
 

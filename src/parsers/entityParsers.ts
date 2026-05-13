@@ -1,5 +1,5 @@
 import { parseCsv } from './csvParser';
-import { Customer, Order, Product, Promotion, ShippingZone } from './models';
+import { Customer, Order, Product, Promotion, ShippingZone } from '../models';
 
 
 function parseCustomers(path: string): Record<string, Customer> {
